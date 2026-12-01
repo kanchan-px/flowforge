@@ -23,7 +23,10 @@ export async function declineInvite(invitationId: string) {
 
   // Same message for "doesn't exist" and "not yours", so we don't
   // reveal whether someone else's invitation ID is real.
-  if (!invitation || invitation.email !== session.user.email) {
+  if (
+    !invitation ||
+    invitation.email.toLowerCase() !== session.user.email.toLowerCase()
+  ) {
     return { error: "Invitation not found." };
   }
 
@@ -36,13 +39,17 @@ export async function declineInvite(invitationId: string) {
     data: { status: "DECLINED" },
   });
 
-  await createNotification({
-    userId: invitation.invitedById,
-    type: "INVITATION_DECLINED",
-    title: "Invitation declined",
-    message: `${session.user.name} declined your invitation to join "${invitation.project.name}".`,
-    projectId: invitation.projectId,
-  });
+  try {
+    await createNotification({
+      userId: invitation.invitedById,
+      type: "INVITATION_DECLINED",
+      title: "Invitation declined",
+      message: `${session.user.name} declined your invitation to join "${invitation.project.name}".`,
+      projectId: invitation.projectId,
+    });
+  } catch (error) {
+    console.error("Failed to create decline notification:", error);
+  }
 
   revalidatePath("/invitations");
   revalidatePath(`/projects/${invitation.projectId}`);

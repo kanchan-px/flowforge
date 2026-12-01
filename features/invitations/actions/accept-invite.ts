@@ -48,7 +48,7 @@ export async function acceptInvite(token: string) {
     return { error: "This invitation has expired." };
   }
 
-  if (invitation.email !== session.user.email) {
+  if (invitation.email.toLowerCase() !== session.user.email.toLowerCase()) {
     return {
       error: `This invitation was sent to ${invitation.email}. Sign in with that email to accept it.`,
     };
@@ -85,13 +85,17 @@ export async function acceptInvite(token: string) {
     }),
   ]);
 
-  await createNotification({
-    userId: invitation.invitedById,
-    type: "INVITATION_ACCEPTED",
-    title: "Invitation accepted",
-    message: `${session.user.name} accepted your invitation to join "${invitation.project.name}".`,
-    projectId: invitation.projectId,
-  });
+  try {
+    await createNotification({
+      userId: invitation.invitedById,
+      type: "INVITATION_ACCEPTED",
+      title: "Invitation accepted",
+      message: `${session.user.name} accepted your invitation to join "${invitation.project.name}".`,
+      projectId: invitation.projectId,
+    });
+  } catch (error) {
+    console.error("Failed to create acceptance notification:", error);
+  }
 
   await logActivity({
     type: "MEMBER_JOINED",

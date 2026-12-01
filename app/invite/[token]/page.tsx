@@ -48,7 +48,7 @@ export default async function InvitePage({
     );
   }
 
-  if (session.user.email !== invitation.email) {
+  if (session.user.email.toLowerCase() !== invitation.email.toLowerCase()) {
     return (
       <InviteShell>
         <p>

@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import crypto from "crypto";
 
 import { auth } from "@/lib/auth";
@@ -56,14 +57,6 @@ export async function sendInvite(values: SendInviteValues) {
   }
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
-
-  await logActivity({
-    type: "MEMBER_INVITED",
-    projectId,
-    actorId: session.user.id,
-    targetName: email,
-    toValue: role,
-  });
 
   if (existingUser) {
     const alreadyMember = await prisma.projectMember.findUnique({
@@ -122,6 +115,14 @@ export async function sendInvite(values: SendInviteValues) {
     });
   }
 
+  await logActivity({
+    type: "MEMBER_INVITED",
+    projectId,
+    actorId: session.user.id,
+    targetName: email,
+    toValue: role,
+  });
+
   if (existingUser) {
     try {
       await createNotification({
@@ -136,6 +137,9 @@ export async function sendInvite(values: SendInviteValues) {
       console.error("Failed to create invitation notification:", error);
     }
   }
+
+  return { success: true };
+  revalidatePath(`/projects/${projectId}`);
 
   return { success: true };
 }
