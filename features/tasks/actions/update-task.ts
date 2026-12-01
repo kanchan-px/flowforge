@@ -172,6 +172,8 @@ export async function updateTask(id: string, values: CreateTaskValues) {
       type: "TASK_COMPLETED",
       title: "Task completed",
       message: `You completed the task "${validated.name}".`,
+      taskId: task.id,
+      projectId: validated.projectId,
     });
   }
 

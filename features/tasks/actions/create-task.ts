@@ -104,6 +104,7 @@ export async function createTask(values: CreateTaskValues) {
     type: "TASK_CREATED",
     title: "Task created",
     message: `You created the task "${task.name}".`,
+    projectId: task.projectId,
   });
 
   if (assigneeId && assigneeId !== session.user.id) {

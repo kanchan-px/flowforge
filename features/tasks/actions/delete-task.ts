@@ -44,6 +44,7 @@ export async function deleteTask(id: string) {
   type: "TASK_DELETED",
   title: "Task deleted",
   message: `You deleted the task "${task.name}".`,
+  projectId: task.projectId,
 });
 
   await prisma.task.delete({

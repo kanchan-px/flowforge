@@ -50,6 +50,7 @@ export async function createProject(values: unknown) {
     type: "PROJECT_CREATED",
     title: "Project created",
     message: `You created the project "${project.name}".`,
+    projectId: project.id,
   });
 
   +await logActivity({
