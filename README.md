@@ -57,7 +57,7 @@ I built it to go beyond a basic CRUD app. The interesting parts are on the backe
 
 | | |
 |---|---|
-| Email | `a91894410@gmail.com` |
+| Email | `demo@flowforge.example` |
 | Password | `test@123` |
 
 **This is a public login, so please don't change the password or delete the account. You can also sign up with your own email, or with Google.**
@@ -278,6 +278,7 @@ For Google sign-in, create an OAuth client and add `http://localhost:3000/api/au
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | ✅ | Google OAuth credentials |
 | Cloudinary variables | ✅ | See `lib/cloudinary.ts` for the exact names |
 | `REQUIRE_EMAIL_VERIFICATION` | ❌ | Set to `true` to require verified emails before sign-in |
+
 
 Never commit real values. `.env*` files are ignored by Git.
 
