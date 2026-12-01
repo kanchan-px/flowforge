@@ -6,10 +6,13 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 import { getHasPassword } from "../queries/get-has-password";
+import { getOwnedProjectsSummary } from "../queries/get-owned-projects-summary";
+import { DEMO_ACCOUNT_MESSAGE, isDemoAccount } from "@/lib/demo-account";
 import {
   clearDeleteReauth,
   hasCompletedDeleteReauth,
 } from "../utils/delete-reauth";
+import { error } from "console";
 
 type DeleteAccountResult =
   | { success: true }
@@ -29,6 +32,22 @@ export async function deleteAccount(
   }
 
   const userId = session.user.id;
+  if (isDemoAccount(session.user.email)) {
+    return { success: false, error: DEMO_ACCOUNT_MESSAGE };
+  }
+
+  const { shared } = await getOwnedProjectsSummary(userId);
+
+  if (shared.length > 0) {
+    const names = shared.map((project) => `"${project.name}"`).join(", ");
+
+    return {
+      success: false,
+      error: `You still own ${names}, which ${
+        shared.length === 1 ? "has" : "have"
+      } other members. Delete the project or remove its members first.`,
+    };
+  }
 
   // Decided here from the database, never from what the form claims.
   const hasPassword = await getHasPassword(userId);

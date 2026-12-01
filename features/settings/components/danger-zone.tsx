@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { AlertTriangle, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
@@ -12,20 +13,26 @@ import { startDeleteReauth } from "../actions/start-delete-reauth";
 
 interface DangerZoneProps {
   email: string;
-  hasPassword: boolean;
-  // Computed on the server: true only after "Confirm with Google" was
-  // started and a fresh Google sign-in finished.
-  reauthConfirmed: boolean;
+   hasPassword: boolean;
+   reauthConfirmed: boolean;
+  isDemoAccount: boolean;
+  sharedProjects: { id: string; name: string }[];
+  soloProjectCount: number;
 }
 
 export function DangerZone({
   email,
   hasPassword,
   reauthConfirmed,
+  isDemoAccount,
+  sharedProjects,
+  soloProjectCount,
 }: DangerZoneProps) {
+
+  const isBlocked = isDemoAccount || sharedProjects.length > 0;
   // After coming back from Google, open the panel by itself.
   const [showConfirmation, setShowConfirmation] = useState(
-    !hasPassword && reauthConfirmed,
+    !hasPassword && reauthConfirmed && !isBlocked,
   );
   const [needsReauth, setNeedsReauth] = useState(!reauthConfirmed);
   const [showPassword, setShowPassword] = useState(false);
@@ -112,7 +119,42 @@ export function DangerZone({
             </p>
           </div>
 
-          {!showConfirmation && (
+          {isDemoAccount && (
+          <p className="mt-4 rounded-lg border bg-muted/50 p-4 text-sm text-muted-foreground">
+            This is a shared demo account, so deleting it is turned off. Create
+            your own account to try this feature.
+          </p>
+        )}
+        
+        {!isDemoAccount && sharedProjects.length > 0 && (
+          <div className="mt-4 rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm">
+            <p className="font-medium text-destructive">
+              You can&apos;t delete your account yet
+            </p>
+
+           <p className="mt-1 text-muted-foreground">
+              Deleting your account would also delete the projects you own,
+              and that would remove them for everyone on them. Delete the
+              project from the Projects page, or remove its other members,
+              first:
+            </p>
+
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {sharedProjects.map((project) => (
+                <li key={project.id}>
+                  <Link
+                    href={`/projects/${project.id}?tab=members`}
+                    className="font-medium text-foreground underline underline-offset-2"
+                  >
+                    {project.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+          {!showConfirmation && !isBlocked && (
             <button
               type="button"
               onClick={() => setShowConfirmation(true)}
@@ -128,6 +170,14 @@ export function DangerZone({
             <h4 className="text-sm font-semibold text-destructive">
               Confirm account deletion
             </h4>
+
+            {soloProjectCount > 0 && (
+              <p className="mt-1 text-sm font-medium text-destructive">
+                This will also delete {soloProjectCount} project
+                {soloProjectCount === 1 ? "" : "s"} you own, with all{" "}
+                {soloProjectCount === 1 ? "its" : "their"} tasks.
+              </p>
+            )}
 
             {hasPassword ? (
               <>

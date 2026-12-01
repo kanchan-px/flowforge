@@ -8,6 +8,7 @@ import {
 changePasswordSchema,
 type ChangePasswordInput,
 } from "../schemas/change-password-schema";
+import { DEMO_ACCOUNT_MESSAGE, isDemoAccount } from "@/lib/demo-account";
 
 export async function changePassword(
 values: ChangePasswordInput,
@@ -30,6 +31,13 @@ if (!session?.user) {
 return {
 success: false,
 error: "Unauthorized.",
+};
+}
+
+if (isDemoAccount(session.user.email)) {
+return {
+success: false,
+error: DEMO_ACCOUNT_MESSAGE,
 };
 }
 

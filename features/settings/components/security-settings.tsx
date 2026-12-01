@@ -11,8 +11,15 @@ import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 import { changePassword } from "../actions/change-password";
+import { isDemoAccount } from "@/lib/demo-account";
 
-export function SecuritySettings({ hasPassword }: { hasPassword: boolean }) {
+export function SecuritySettings({
+  hasPassword,
+  isDemoAccount,
+}: {
+  hasPassword: boolean;
+  isDemoAccount: boolean;
+}) {
   const [showCurrentPassword, setShowCurrentPassword] =
     useState(false);
 
@@ -93,7 +100,7 @@ export function SecuritySettings({ hasPassword }: { hasPassword: boolean }) {
 
       <div className="space-y-6 p-6">
         {/* Change Password */}
-        {hasPassword ? (
+        {hasPassword && !isDemoAccount ? (
         <form
           onSubmit={handleChangePassword}
           className="space-y-5"
@@ -170,8 +177,9 @@ export function SecuritySettings({ hasPassword }: { hasPassword: boolean }) {
             </h3>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              You sign in with Google, so Google manages your
-              password. There&apos;s nothing to change here.
+              {isDemoAccount
+                ? "This is a shared demo account, so the password can't be changed. Create your own account to try this."
+                : "You sign in with Google, so Google manages your password. There's nothing to change here."}
             </p>
           </div>
         )}

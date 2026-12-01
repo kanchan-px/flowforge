@@ -8,6 +8,8 @@ import { DangerZone } from "./danger-zone";
 
 import { getNotificationPreferences } from "../queries/get-notification-preferences";
 import { getLinkedAccounts } from "../queries/get-linked-accounts";
+import { getOwnedProjectsSummary } from "../queries/get-owned-projects-summary";
+import { isDemoAccount } from "@/lib/demo-account";
 import { hasCompletedDeleteReauth } from "../utils/delete-reauth";
 
 export async function SettingsPage() {
@@ -42,6 +44,11 @@ export async function SettingsPage() {
         session.session.createdAt,
       );
 
+  const isDemo = isDemoAccount(session.user.email);
+
+  const { shared: sharedProjects, soloCount } =
+    await getOwnedProjectsSummary(session.user.id);
+
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 p-6 md:p-8">
       {/* Header */}
@@ -59,7 +66,7 @@ export async function SettingsPage() {
       <div className="space-y-6">
         <ProfileSettings user={user} />
 
-        <SecuritySettings hasPassword={hasPassword} />
+        <SecuritySettings hasPassword={hasPassword} isDemoAccount={isDemo} />
 
         <ConnectedAccounts
           hasGoogle={hasGoogle}
@@ -74,6 +81,9 @@ export async function SettingsPage() {
           email={user.email}
           hasPassword={hasPassword}
           reauthConfirmed={reauthConfirmed}
+          isDemoAccount={isDemo}
+          sharedProjects={sharedProjects}
+          soloProjectCount={soloCount}
         />
       </div>
     </div>
